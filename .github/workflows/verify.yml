@@ -47,7 +47,7 @@ jobs:
           curl -fsS http://127.0.0.1:8080/
           chmod +x test.sh && ./test.sh
           docker exec nginx-proxy wget -qO- http://flask-app:5000/health
-          docker exec nginx-proxy sh -c 'ls -l /var/log/nginx/ && tail -5 /var/log/nginx/access.log'
+          docker exec nginx-proxy sh -c 'ls -l /var/log/nginx/'
 
       - name: Second plan must report no changes
         # -detailed-exitcode exits 0 only when there are no changes,
