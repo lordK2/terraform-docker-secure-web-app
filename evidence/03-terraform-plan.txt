@@ -1,0 +1,204 @@
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # docker_container.flask_app will be created
+  + resource "docker_container" "flask_app" {
+      + attach                                      = false
+      + bridge                                      = (known after apply)
+      + command                                     = (known after apply)
+      + container_logs                              = (known after apply)
+      + container_read_refresh_timeout_milliseconds = 15000
+      + entrypoint                                  = (known after apply)
+      + env                                         = (known after apply)
+      + exit_code                                   = (known after apply)
+      + hostname                                    = (known after apply)
+      + id                                          = (known after apply)
+      + image                                       = (known after apply)
+      + init                                        = (known after apply)
+      + ipc_mode                                    = (known after apply)
+      + log_driver                                  = (known after apply)
+      + logs                                        = false
+      + must_run                                    = true
+      + name                                        = "flask-app"
+      + network_data                                = (known after apply)
+      + read_only                                   = false
+      + remove_volumes                              = true
+      + restart                                     = "no"
+      + rm                                          = false
+      + runtime                                     = (known after apply)
+      + security_opts                               = (known after apply)
+      + shm_size                                    = (known after apply)
+      + start                                       = true
+      + stdin_open                                  = false
+      + stop_signal                                 = (known after apply)
+      + stop_timeout                                = (known after apply)
+      + tty                                         = false
+      + wait                                        = false
+      + wait_timeout                                = 60
+
+      + healthcheck {
+          + interval     = "10s"
+          + retries      = 3
+          + start_period = "5s"
+          + test         = [
+              + "CMD",
+              + "python",
+              + "-c",
+              + "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')",
+            ]
+          + timeout      = "3s"
+        }
+
+      + labels (known after apply)
+
+      + networks_advanced {
+          + aliases      = []
+          + name         = "secure-web-net"
+            # (2 unchanged attributes hidden)
+        }
+    }
+
+  # docker_container.nginx will be created
+  + resource "docker_container" "nginx" {
+      + attach                                      = false
+      + bridge                                      = (known after apply)
+      + command                                     = (known after apply)
+      + container_logs                              = (known after apply)
+      + container_read_refresh_timeout_milliseconds = 15000
+      + entrypoint                                  = (known after apply)
+      + env                                         = (known after apply)
+      + exit_code                                   = (known after apply)
+      + hostname                                    = (known after apply)
+      + id                                          = (known after apply)
+      + image                                       = (known after apply)
+      + init                                        = (known after apply)
+      + ipc_mode                                    = (known after apply)
+      + log_driver                                  = (known after apply)
+      + logs                                        = false
+      + must_run                                    = true
+      + name                                        = "nginx-proxy"
+      + network_data                                = (known after apply)
+      + read_only                                   = false
+      + remove_volumes                              = true
+      + restart                                     = "no"
+      + rm                                          = false
+      + runtime                                     = (known after apply)
+      + security_opts                               = (known after apply)
+      + shm_size                                    = (known after apply)
+      + start                                       = true
+      + stdin_open                                  = false
+      + stop_signal                                 = (known after apply)
+      + stop_timeout                                = (known after apply)
+      + tty                                         = false
+      + wait                                        = false
+      + wait_timeout                                = 60
+
+      + healthcheck {
+          + interval     = "10s"
+          + retries      = 3
+          + start_period = "5s"
+          + test         = [
+              + "CMD",
+              + "wget",
+              + "-q",
+              + "-O",
+              + "/dev/null",
+              + "http://localhost/health",
+            ]
+          + timeout      = "3s"
+        }
+
+      + labels (known after apply)
+
+      + networks_advanced {
+          + aliases      = []
+          + name         = "secure-web-net"
+            # (2 unchanged attributes hidden)
+        }
+
+      + ports {
+          + external = 8080
+          + internal = 80
+          + ip       = "127.0.0.1"
+          + protocol = "tcp"
+        }
+
+      + volumes {
+          + container_path = "/etc/nginx/conf.d/default.conf"
+          + host_path      = "/home/hatch/workspace/terraform-docker-secure-web-app/nginx/nginx.conf"
+          + read_only      = true
+            # (2 unchanged attributes hidden)
+        }
+      + volumes {
+          + container_path = "/var/log/nginx"
+          + volume_name    = "nginx-logs"
+            # (2 unchanged attributes hidden)
+        }
+    }
+
+  # docker_image.flask_app will be created
+  + resource "docker_image" "flask_app" {
+      + id          = (known after apply)
+      + image_id    = (known after apply)
+      + name        = "flask-app:latest"
+      + repo_digest = (known after apply)
+
+      + build {
+          + cache_from     = []
+          + context        = "./app"
+          + dockerfile     = "Dockerfile"
+          + extra_hosts    = []
+          + remove         = true
+          + security_opt   = []
+          + tag            = [
+              + "flask-app:latest",
+            ]
+            # (11 unchanged attributes hidden)
+        }
+    }
+
+  # docker_image.nginx will be created
+  + resource "docker_image" "nginx" {
+      + id          = (known after apply)
+      + image_id    = (known after apply)
+      + name        = "nginx:1.27-alpine"
+      + repo_digest = (known after apply)
+    }
+
+  # docker_network.secure_web_net will be created
+  + resource "docker_network" "secure_web_net" {
+      + driver      = "bridge"
+      + id          = (known after apply)
+      + internal    = (known after apply)
+      + ipam_driver = "default"
+      + name        = "secure-web-net"
+      + options     = (known after apply)
+      + scope       = (known after apply)
+
+      + ipam_config (known after apply)
+    }
+
+  # docker_volume.nginx_logs will be created
+  + resource "docker_volume" "nginx_logs" {
+      + driver     = (known after apply)
+      + id         = (known after apply)
+      + mountpoint = (known after apply)
+      + name       = "nginx-logs"
+    }
+
+Plan: 6 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + flask_container  = "flask-app"
+  + network_name     = "secure-web-net"
+  + nginx_log_volume = "nginx-logs"
+  + nginx_url        = "http://127.0.0.1:8080"
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.
