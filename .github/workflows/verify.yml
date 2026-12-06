@@ -1,0 +1,63 @@
+name: Verify Terraform + Docker
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+
+      - name: Versions
+        run: |
+          terraform version
+          docker version
+          docker ps
+
+      - name: Terraform init / fmt / validate
+        run: |
+          terraform init
+          terraform fmt -check -recursive
+          terraform validate
+
+      - name: Terraform plan
+        run: terraform plan -out=tfplan
+
+      - name: Terraform apply
+        run: terraform apply -auto-approve tfplan
+
+      - name: Show containers and network
+        run: |
+          docker ps
+          docker network inspect secure-web-net
+          docker volume inspect nginx-logs
+
+      - name: Verify through Nginx
+        run: |
+          sleep 5
+          curl -fsS http://127.0.0.1:8080/health
+          curl -fsS http://127.0.0.1:8080/
+          ./test.sh
+          docker exec nginx-proxy wget -qO- http://flask-app:5000/health
+          docker exec nginx-proxy sh -c 'ls -l /var/log/nginx/ && tail -5 /var/log/nginx/access.log'
+
+      - name: Second plan must report no changes
+        # -detailed-exitcode exits 0 only when there are no changes,
+        # 2 when changes are present, so this step fails if anything drifted.
+        run: terraform plan -detailed-exitcode
+
+      - name: Terraform destroy
+        if: always()
+        run: terraform destroy -auto-approve
+
+      - name: Confirm destroyed
+        if: always()
+        run: docker ps -a; docker network ls
