@@ -45,7 +45,7 @@ jobs:
           sleep 5
           curl -fsS http://127.0.0.1:8080/health
           curl -fsS http://127.0.0.1:8080/
-          ./test.sh
+          chmod +x test.sh && ./test.sh
           docker exec nginx-proxy wget -qO- http://flask-app:5000/health
           docker exec nginx-proxy sh -c 'ls -l /var/log/nginx/ && tail -5 /var/log/nginx/access.log'
 
