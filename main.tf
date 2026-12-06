@@ -40,6 +40,11 @@ resource "docker_container" "flask_app" {
   name  = "flask-app"
   image = docker_image.flask_app.image_id
 
+  # Explicitly match what the provider records in state ("bridge").
+  # Without this, the second terraform plan diffs network_mode
+  # bridge -> null and wants to replace the container.
+  network_mode = "bridge"
+
   networks_advanced {
     name = docker_network.secure_web_net.name
   }
@@ -58,6 +63,9 @@ resource "docker_container" "flask_app" {
 resource "docker_container" "nginx" {
   name  = "nginx-proxy"
   image = docker_image.nginx.image_id
+
+  # See flask_app above: pin network_mode so the second plan is clean.
+  network_mode = "bridge"
 
   ports {
     internal = 80
