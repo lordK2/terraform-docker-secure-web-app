@@ -1,12 +1,63 @@
-name: Verify Terraform + Docker
+name: CI/CD Pipeline
 
+# CI/CD pipeline for the secure web app (Option 1: Nginx + Flask).
+# Push or pull request -> CI job (unit tests, Docker image build, Terraform
+# validation) -> CD job (terraform apply, smoke tests, no-changes check,
+# destroy). The GitHub-hosted runner IS the deployment environment: it
+# ships with Docker, and the Terraform Docker provider talks to the
+# runner's local Docker daemon, so no cloud credentials are needed.
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
 jobs:
-  verify:
+  ci:
+    name: CI — test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install app dependencies and pytest
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r app/requirements.txt pytest
+
+      - name: Run Flask unit tests
+        run: python -m pytest tests/ -v
+
+      - name: Build the Flask Docker image
+        run: docker build -t flask-app:ci ./app
+
+      - name: Smoke-test the built image standalone
+        run: |
+          docker run -d --name flask-ci-test -p 5000:5000 flask-app:ci
+          sleep 3
+          curl -fsS http://127.0.0.1:5000/health
+          docker stop flask-ci-test
+          docker rm flask-ci-test
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+
+      - name: Terraform fmt and validate
+        run: |
+          terraform init -backend=false
+          terraform fmt -check -recursive
+          terraform validate
+
+  deploy:
+    name: CD — deploy and verify
+    needs: ci
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
