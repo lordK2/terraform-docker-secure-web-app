@@ -18,3 +18,7 @@ override.tf.json
 .DS_Store
 .idea/
 .vscode/
+
+# Python test artifacts
+__pycache__/
+.pytest_cache/
